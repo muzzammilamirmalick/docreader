@@ -12,3 +12,6 @@ public interface IDocumentExtractor
 
 // Thrown when a document cannot be read. The message is safe to show to the user.
 public class ExtractionException(string message) : Exception(message);
+
+// Thrown when the hourly AI budget is used up. The message is safe to show to the user.
+public class AiLimitException(string message) : ExtractionException(message);

@@ -1,0 +1,350 @@
+[
+  {
+    "fileName": "maplewood-invoice.pdf",
+    "contentType": "application/pdf",
+    "description": "Clean invoice. Every check passes.",
+    "daysAgo": 9,
+    "data": {
+      "type": "invoice",
+      "statement": null,
+      "invoice": {
+        "vendor": "Maplewood Paper Co.",
+        "date": "2026-03-14",
+        "invoiceNumber": "MW-1042",
+        "lineItems": [
+          {
+            "description": "Copy paper, 10 ream case",
+            "quantity": 4,
+            "unitPrice": 42.5,
+            "amount": 170.0
+          },
+          {
+            "description": "Toner cartridge, black",
+            "quantity": 2,
+            "unitPrice": 89.99,
+            "amount": 179.98
+          },
+          {
+            "description": "Sticky notes, 12 pack",
+            "quantity": 10,
+            "unitPrice": 3.25,
+            "amount": 32.5
+          }
+        ],
+        "subtotal": 382.48,
+        "tax": 49.72,
+        "total": 432.2
+      }
+    }
+  },
+  {
+    "fileName": "harbourline-invoice.pdf",
+    "contentType": "application/pdf",
+    "description": "Line items do not add up and only 5% tax was charged.",
+    "daysAgo": 8,
+    "data": {
+      "type": "invoice",
+      "statement": null,
+      "invoice": {
+        "vendor": "Harbourline Web Services",
+        "date": "2026-04-02",
+        "invoiceNumber": "HWS-2207",
+        "lineItems": [
+          {
+            "description": "Website hosting, 12 months",
+            "quantity": 12,
+            "unitPrice": 25.0,
+            "amount": 300.0
+          },
+          {
+            "description": "Domain renewal",
+            "quantity": 1,
+            "unitPrice": 18.0,
+            "amount": 18.0
+          },
+          {
+            "description": "Support hours",
+            "quantity": 3,
+            "unitPrice": 95.0,
+            "amount": 285.0
+          }
+        ],
+        "subtotal": 630.0,
+        "tax": 31.5,
+        "total": 661.5
+      }
+    }
+  },
+  {
+    "fileName": "pinecrest-statement-april.pdf",
+    "contentType": "application/pdf",
+    "description": "Statement with one purchase over the limit.",
+    "daysAgo": 7,
+    "data": {
+      "type": "bankStatement",
+      "invoice": null,
+      "statement": {
+        "bankName": "Pinecrest Community Bank",
+        "periodStart": "2026-04-01",
+        "periodEnd": "2026-04-30",
+        "openingBalance": 3250.0,
+        "closingBalance": 480.81,
+        "transactions": [
+          {
+            "date": "2026-04-01",
+            "description": "Payroll Deposit Lakeshore Design",
+            "amount": 2850.0,
+            "category": "Income"
+          },
+          {
+            "date": "2026-04-02",
+            "description": "Rent Payment Birchwood Apartments",
+            "amount": -1650.0,
+            "category": "Housing"
+          },
+          {
+            "date": "2026-04-04",
+            "description": "Corner Grocery Market",
+            "amount": -86.42,
+            "category": "Groceries"
+          },
+          {
+            "date": "2026-04-06",
+            "description": "City Transit Pass Reload",
+            "amount": -50.0,
+            "category": "Transport"
+          },
+          {
+            "date": "2026-04-08",
+            "description": "Northside Hydro",
+            "amount": -74.18,
+            "category": "Utilities"
+          },
+          {
+            "date": "2026-04-10",
+            "description": "Bluefin Cafe",
+            "amount": -12.75,
+            "category": "Dining"
+          },
+          {
+            "date": "2026-04-12",
+            "description": "Streamly Monthly Plan",
+            "amount": -16.99,
+            "category": "Entertainment"
+          },
+          {
+            "date": "2026-04-15",
+            "description": "Payroll Deposit Lakeshore Design",
+            "amount": 2850.0,
+            "category": "Income"
+          },
+          {
+            "date": "2026-04-16",
+            "description": "Riverbend Auto Used Vehicle",
+            "amount": -6200.0,
+            "category": "Transport"
+          },
+          {
+            "date": "2026-04-18",
+            "description": "Corner Grocery Market",
+            "amount": -112.3,
+            "category": "Groceries"
+          },
+          {
+            "date": "2026-04-21",
+            "description": "Lakeside Bowling Lanes",
+            "amount": -38.0,
+            "category": "Entertainment"
+          },
+          {
+            "date": "2026-04-24",
+            "description": "e-Transfer Sent",
+            "amount": -200.0,
+            "category": "Transfers"
+          },
+          {
+            "date": "2026-04-27",
+            "description": "Monthly Account Fee",
+            "amount": -4.95,
+            "category": "Fees"
+          },
+          {
+            "date": "2026-04-29",
+            "description": "Willow Pharmacy",
+            "amount": -23.6,
+            "category": "Health"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "fileName": "bluefin-cafe-receipt.png",
+    "contentType": "image/png",
+    "description": "Clean cafe receipt (image).",
+    "daysAgo": 6,
+    "data": {
+      "type": "receipt",
+      "statement": null,
+      "invoice": {
+        "vendor": "Bluefin Cafe",
+        "date": "2026-04-10",
+        "invoiceNumber": "004817",
+        "lineItems": [
+          {
+            "description": "2 x Oat latte",
+            "quantity": 2,
+            "unitPrice": 5.25,
+            "amount": 10.5
+          },
+          {
+            "description": "Blueberry muffin",
+            "quantity": 1,
+            "unitPrice": 3.75,
+            "amount": 3.75
+          }
+        ],
+        "subtotal": 14.25,
+        "tax": 1.85,
+        "total": 16.1
+      }
+    }
+  },
+  {
+    "fileName": "pinecrest-statement-may.pdf",
+    "contentType": "application/pdf",
+    "description": "Closing balance is $100 off.",
+    "daysAgo": 5,
+    "data": {
+      "type": "bankStatement",
+      "invoice": null,
+      "statement": {
+        "bankName": "Pinecrest Community Bank",
+        "periodStart": "2026-05-01",
+        "periodEnd": "2026-05-31",
+        "openingBalance": 480.81,
+        "closingBalance": 1570.81,
+        "transactions": [
+          {
+            "date": "2026-05-01",
+            "description": "Payroll Deposit Lakeshore Design",
+            "amount": 2850.0,
+            "category": "Income"
+          },
+          {
+            "date": "2026-05-02",
+            "description": "Rent Payment Birchwood Apartments",
+            "amount": -1650.0,
+            "category": "Housing"
+          },
+          {
+            "date": "2026-05-05",
+            "description": "Corner Grocery Market",
+            "amount": -94.1,
+            "category": "Groceries"
+          },
+          {
+            "date": "2026-05-09",
+            "description": "Northside Hydro",
+            "amount": -68.4,
+            "category": "Utilities"
+          },
+          {
+            "date": "2026-05-14",
+            "description": "Bluefin Cafe",
+            "amount": -9.5,
+            "category": "Dining"
+          },
+          {
+            "date": "2026-05-20",
+            "description": "Lakeside Bowling Lanes",
+            "amount": -38.0,
+            "category": "Entertainment"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "fileName": "cedar-hardware-receipt-scan.pdf",
+    "contentType": "application/pdf",
+    "description": "Scanned receipt with an addition mistake.",
+    "daysAgo": 4,
+    "data": {
+      "type": "receipt",
+      "statement": null,
+      "invoice": {
+        "vendor": "Cedar Lane Hardware",
+        "date": "2026-04-10",
+        "invoiceNumber": "HW-55102",
+        "lineItems": [
+          {
+            "description": "Wood screws 100pk",
+            "quantity": 1,
+            "unitPrice": 8.99,
+            "amount": 8.99
+          },
+          {
+            "description": "Paint roller kit",
+            "quantity": 1,
+            "unitPrice": 14.99,
+            "amount": 14.99
+          },
+          {
+            "description": "Painter's tape x2",
+            "quantity": 2,
+            "unitPrice": 5.99,
+            "amount": 11.98
+          },
+          {
+            "description": "Drop cloth",
+            "quantity": 1,
+            "unitPrice": 12.0,
+            "amount": 12.0
+          }
+        ],
+        "subtotal": 47.96,
+        "tax": 6.23,
+        "total": 55.19
+      }
+    }
+  },
+  {
+    "fileName": "maplewood-invoice-reminder.pdf",
+    "contentType": "application/pdf",
+    "description": "Same invoice number as an earlier upload.",
+    "daysAgo": 2,
+    "data": {
+      "type": "invoice",
+      "statement": null,
+      "invoice": {
+        "vendor": "Maplewood Paper Co.",
+        "date": "2026-04-14",
+        "invoiceNumber": "MW-1042",
+        "lineItems": [
+          {
+            "description": "Copy paper, 10 ream case",
+            "quantity": 4,
+            "unitPrice": 42.5,
+            "amount": 170.0
+          },
+          {
+            "description": "Toner cartridge, black",
+            "quantity": 2,
+            "unitPrice": 89.99,
+            "amount": 179.98
+          },
+          {
+            "description": "Sticky notes, 12 pack",
+            "quantity": 10,
+            "unitPrice": 3.25,
+            "amount": 32.5
+          }
+        ],
+        "subtotal": 382.48,
+        "tax": 49.72,
+        "total": 432.2
+      }
+    }
+  }
+]

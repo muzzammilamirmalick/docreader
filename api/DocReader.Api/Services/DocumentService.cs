@@ -1,6 +1,8 @@
 using System.Text.Json;
+using DocReader.Api.Ai;
 using DocReader.Api.Checks;
 using DocReader.Api.Data;
+using DocReader.Api.Demo;
 using DocReader.Api.Dtos;
 using DocReader.Api.Files;
 using DocReader.Api.Models;
@@ -15,19 +17,14 @@ public class DocumentService(
     IDocumentExtractor extractor,
     ITransactionCategorizer categorizer,
     CheckRunner checkRunner,
+    AiBudget budget,
     ILogger<DocumentService> logger)
 {
     public async Task<DocumentDetail> CreateAsync(
-        string userId, string fileName, byte[] bytes, FileKind kind, bool keepFile,
+        string userId, bool isDemo, string fileName, byte[] bytes, FileKind kind, bool keepFile,
         CancellationToken cancellationToken)
     {
-        DocumentData data = await extractor.ExtractAsync(bytes, kind, cancellationToken);
-
-        if (data.Statement is not null)
-        {
-            var categorized = await categorizer.CategorizeAsync(data.Statement.Transactions, cancellationToken);
-            data = data with { Statement = data.Statement with { Transactions = categorized } };
-        }
+        DocumentData data = await ReadDocumentAsync(bytes, kind, isDemo, cancellationToken);
 
         var record = new DocumentRecord
         {
@@ -50,6 +47,70 @@ public class DocumentService(
             record.Id, record.Type, bytes.Length, keepFile);
 
         return ToDetail(record, hasFile: keepFile);
+    }
+
+    // Saves a document whose fields are already known (used to fill demo accounts).
+    public async Task AddPreparedAsync(
+        string userId, string fileName, string contentType, DocumentData data, byte[] bytes,
+        DateTime uploadedAt, CancellationToken cancellationToken)
+    {
+        var record = new DocumentRecord
+        {
+            UserId = userId,
+            FileName = fileName,
+            ContentType = contentType,
+            UploadedAt = uploadedAt,
+            File = new StoredFile { Bytes = bytes }
+        };
+
+        await ApplyDataAsync(record, data, cancellationToken);
+        db.Documents.Add(record);
+        await db.SaveChangesAsync(cancellationToken);
+    }
+
+    // Uses a saved result when we have one for these exact bytes, otherwise asks the model
+    // if the hourly budget allows it.
+    private async Task<DocumentData> ReadDocumentAsync(
+        byte[] bytes, FileKind kind, bool isDemo, CancellationToken cancellationToken)
+    {
+        string hash = DemoSamples.Hash(bytes);
+        var saved = await db.SavedResults.FirstOrDefaultAsync(r => r.FileHash == hash, cancellationToken);
+        if (saved is not null)
+        {
+            logger.LogInformation("Used a saved result instead of calling the model");
+            return JsonSerializer.Deserialize<DocumentData>(saved.DataJson, AppJson.Options)!;
+        }
+
+        switch (budget.TryUse(isDemo))
+        {
+            case BudgetResult.DemoLimitReached:
+                throw new AiLimitException(
+                    "The demo has used its AI reads for this hour. The sample files below still work, because their results are saved.");
+            case BudgetResult.SiteLimitReached:
+                throw new AiLimitException("DocReader has reached its AI limit for this hour. Please try again later.");
+        }
+
+        DocumentData data = await extractor.ExtractAsync(bytes, kind, cancellationToken);
+
+        if (data.Statement is not null)
+        {
+            var categorized = await categorizer.CategorizeAsync(data.Statement.Transactions, cancellationToken);
+            data = data with { Statement = data.Statement with { Transactions = categorized } };
+        }
+
+        // Demo uploads are saved so the same file is free next time. The nightly reset clears them.
+        // Real users' results are not saved here, so nothing is kept after they delete a document.
+        if (isDemo)
+        {
+            db.SavedResults.Add(new SavedResult
+            {
+                FileHash = hash,
+                DataJson = JsonSerializer.Serialize(data, AppJson.Options),
+                CreatedAt = DateTime.UtcNow
+            });
+        }
+
+        return data;
     }
 
     public async Task<DocumentDetail?> GetAsync(string userId, int id, CancellationToken cancellationToken)

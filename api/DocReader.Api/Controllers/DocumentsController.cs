@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using System.Text;
+using DocReader.Api.Demo;
 using DocReader.Api.Dtos;
 using DocReader.Api.Files;
 using DocReader.Api.Models;
@@ -42,8 +43,13 @@ public class DocumentsController(DocumentService documents) : ControllerBase
 
         try
         {
-            var detail = await documents.CreateAsync(UserId, file.FileName, bytes, kind, keepFile, cancellationToken);
+            bool isDemo = DemoAccounts.IsDemo(User.Identity?.Name);
+            var detail = await documents.CreateAsync(UserId, isDemo, file.FileName, bytes, kind, keepFile, cancellationToken);
             return CreatedAtAction(nameof(Get), new { id = detail.Id }, detail);
+        }
+        catch (AiLimitException ex)
+        {
+            return Problem(ex.Message, statusCode: 429);
         }
         catch (ExtractionException ex)
         {

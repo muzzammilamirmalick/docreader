@@ -17,8 +17,6 @@ export class ApiError extends Error {
 
 // Turns an error response into one readable sentence.
 async function readError(response: Response): Promise<string> {
-  if (response.status === 429) return 'Too many uploads. Please wait a minute and try again.'
-
   try {
     const body = await response.json()
     if (body.errors) return Object.values(body.errors).flat().join(' ')
@@ -26,6 +24,8 @@ async function readError(response: Response): Promise<string> {
   } catch {
     // Not JSON, fall through to the generic message.
   }
+
+  if (response.status === 429) return 'Too many requests. Please wait a minute and try again.'
   return `Something went wrong (error ${response.status}).`
 }
 
@@ -50,7 +50,19 @@ export function historyQuery(filters: HistoryFilters): string {
 }
 
 export const api = {
-  me: () => request<{ email: string }>('/api/auth/me'),
+  me: () => request<{ email: string; isDemo: boolean }>('/api/auth/me'),
+
+  startDemo: () => request<{ email: string; isDemo: boolean }>('/api/demo/start', { method: 'POST' }),
+
+  listSamples: () => request<{ fileName: string; description: string }[]>('/api/demo/samples'),
+
+  // Downloads a sample so it can be uploaded exactly like a file from the visitor's computer.
+  fetchSample: async (fileName: string) => {
+    const response = await fetch(`/api/demo/samples/${encodeURIComponent(fileName)}`)
+    if (!response.ok) throw new ApiError('Could not load the sample file.', response.status)
+    const blob = await response.blob()
+    return new File([blob], fileName, { type: blob.type })
+  },
 
   login: (email: string, password: string) =>
     request<void>('/api/auth/login?useCookies=true', sendJson('POST', { email, password })),

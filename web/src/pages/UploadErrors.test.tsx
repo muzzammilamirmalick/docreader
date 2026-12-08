@@ -36,6 +36,6 @@ describe('UploadPage errors', () => {
 
     await uploadPdf()
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Too many uploads')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Too many requests')
   })
 })

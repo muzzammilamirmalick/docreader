@@ -18,4 +18,10 @@
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.15" />
   </ItemGroup>
 
+  <!-- Sample files and their saved results are shipped with the app for the one-click demo. -->
+  <ItemGroup>
+    <None Include="..\..\samples\*.pdf;..\..\samples\*.png" Link="Demo\files\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Update="Demo\sample-results.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

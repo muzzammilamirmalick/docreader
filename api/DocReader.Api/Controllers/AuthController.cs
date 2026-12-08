@@ -1,3 +1,4 @@
+using DocReader.Api.Demo;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -12,7 +13,7 @@ public class AuthController(SignInManager<IdentityUser> signInManager) : Control
 {
     [Authorize]
     [HttpGet("me")]
-    public object Me() => new { email = User.Identity?.Name };
+    public object Me() => new { email = User.Identity?.Name, isDemo = DemoAccounts.IsDemo(User.Identity?.Name) };
 
     [Authorize]
     [HttpPost("logout")]

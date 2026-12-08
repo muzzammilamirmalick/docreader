@@ -50,6 +50,9 @@ az webapp create --name $APP --resource-group $RG --plan $PLAN --runtime "DOTNET
 # HTTPS only, modern TLS.
 az webapp update --name $APP --resource-group $RG --https-only true
 az webapp config set --name $APP --resource-group $RG --min-tls-version 1.2 --ftps-state Disabled
+
+# Always On keeps the app awake so the nightly demo reset runs, and the first visitor does not wait for a cold start.
+az webapp config set --name $APP --resource-group $RG --always-on true
 ```
 
 ## 4. Add settings (secrets live here, not in the repo)
@@ -66,7 +69,7 @@ az webapp config appsettings set --name $APP --resource-group $RG --settings \
   ASPNETCORE_ENVIRONMENT=Production \
   Database__Provider=SqlServer \
   Anthropic__ApiKey="$ANTHROPIC_KEY" \
-  Anthropic__Model=claude-opus-5-5
+  Anthropic__Model=claude-opus-5-5   Demo__Enabled=true   AiBudget__DemoReadsPerHour=10   AiBudget__MaxReadsPerHour=40
 ```
 
 Double underscores (`__`) map to `:` in .NET configuration, so `Anthropic__ApiKey` becomes `Anthropic:ApiKey`.
@@ -86,13 +89,14 @@ On first start the app creates its tables in Azure SQL.
 
 ## 6. Check it
 
-1. Open `https://<app>.azurewebsites.net` and create an account.
-2. Upload `samples/maplewood-invoice.pdf`, then `samples/maplewood-invoice-reminder.pdf`. The second one should show a duplicate flag.
-3. In the portal, open **Log stream** and confirm you see "Processed document" lines and no document text.
+1. Open `https://<app>.azurewebsites.net` and click **Try the demo**. The history should show seven sample documents.
+2. On the Upload page, click a sample. It should open right away with a duplicate flag, without calling the model.
+3. Upload a document of your own to confirm the model call works with your key.
+4. In the portal, open **Log stream** and confirm you see "Processed document" lines and no document text.
 
 ## Costs and clean up
 
-A B1 plan and a Basic database cost a small monthly amount; check the [pricing calculator](https://azure.microsoft.com/pricing/calculator/) for current numbers. Model calls are billed by Anthropic per token.
+A B1 plan and a Basic database cost a small monthly amount; check the [pricing calculator](https://azure.microsoft.com/pricing/calculator/) for current numbers. Model calls are billed by Anthropic per token, and the hourly AI budget caps how many can happen. It is also worth setting a monthly spend limit in the Anthropic console as a second safety net.
 
 To remove everything:
 

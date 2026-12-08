@@ -10,6 +10,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<DocumentRecord> Documents => Set<DocumentRecord>();
     public DbSet<StoredFile> StoredFiles => Set<StoredFile>();
     public DbSet<UserSettings> UserSettings => Set<UserSettings>();
+    public DbSet<SavedResult> SavedResults => Set<SavedResult>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -27,6 +28,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
                 .HasForeignKey<StoredFile>(f => f.DocumentRecordId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
+
+        builder.Entity<SavedResult>().HasIndex(r => r.FileHash).IsUnique();
 
         builder.Entity<UserSettings>(entity =>
         {

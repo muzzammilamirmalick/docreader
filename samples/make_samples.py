@@ -179,7 +179,7 @@ def make_statements():
         ("2026-04-01", "Payroll Deposit Lakeshore Design", D("2850.00")),
         ("2026-04-02", "Rent Payment Birchwood Apartments", D("-1650.00")),
         ("2026-04-04", "Corner Grocery Market", D("-86.42")),
-        ("2026-04-06", "Presto Transit Reload", D("-50.00")),
+        ("2026-04-06", "City Transit Pass Reload", D("-50.00")),
         ("2026-04-08", "Northside Hydro", D("-74.18")),
         ("2026-04-10", "Bluefin Cafe", D("-12.75")),
         ("2026-04-12", "Streamly Monthly Plan", D("-16.99")),
@@ -187,7 +187,7 @@ def make_statements():
         ("2026-04-16", "Riverbend Auto Used Vehicle", D("-6200.00")),
         ("2026-04-18", "Corner Grocery Market", D("-112.30")),
         ("2026-04-21", "Lakeside Bowling Lanes", D("-38.00")),
-        ("2026-04-24", "Interac e-Transfer Sent", D("-200.00")),
+        ("2026-04-24", "e-Transfer Sent", D("-200.00")),
         ("2026-04-27", "Monthly Account Fee", D("-4.95")),
         ("2026-04-29", "Willow Pharmacy", D("-23.60")),
     ]

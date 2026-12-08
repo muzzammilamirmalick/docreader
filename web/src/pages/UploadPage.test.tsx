@@ -6,7 +6,7 @@ import { api } from '../api'
 import UploadPage from './UploadPage'
 
 vi.mock('../api', () => ({
-  api: { uploadDocument: vi.fn() },
+  api: { uploadDocument: vi.fn(), listSamples: vi.fn(), fetchSample: vi.fn() },
 }))
 
 // jsdom does not create object URLs, so give it a simple one.
@@ -30,7 +30,12 @@ function makeFile(name: string, type: string, size = 1000) {
 }
 
 describe('UploadPage', () => {
-  beforeEach(() => vi.mocked(api.uploadDocument).mockReset())
+  beforeEach(() => {
+    vi.mocked(api.uploadDocument).mockReset()
+    vi.mocked(api.listSamples).mockResolvedValue([
+      { fileName: 'bluefin-cafe-receipt.png', description: 'Clean cafe receipt (image).' },
+    ])
+  })
 
   it('uploads a PDF and opens the review screen', async () => {
     vi.mocked(api.uploadDocument).mockResolvedValue({ id: 7 } as never)
@@ -70,5 +75,16 @@ describe('UploadPage', () => {
 
     expect(screen.getByRole('alert')).toHaveTextContent('larger than 10 MB')
     expect(api.uploadDocument).not.toHaveBeenCalled()
+  })
+
+  it('uploads a sample with one click', async () => {
+    vi.mocked(api.fetchSample).mockResolvedValue(makeFile('bluefin-cafe-receipt.png', 'image/png'))
+    vi.mocked(api.uploadDocument).mockResolvedValue({ id: 9 } as never)
+    renderPage()
+
+    await userEvent.click(await screen.findByRole('button', { name: 'bluefin-cafe-receipt.png' }))
+
+    expect(api.fetchSample).toHaveBeenCalledWith('bluefin-cafe-receipt.png')
+    expect(await screen.findByText('Review page')).toBeInTheDocument()
   })
 })

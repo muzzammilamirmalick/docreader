@@ -2,11 +2,13 @@
 
 DocReader reads invoices, receipts and bank statements, turns them into clean structured data, and flags any numbers that do not add up.
 
-![Review screen](docs/screenshots/review.png)
+![DocReader in 20 seconds: try the demo, upload a sample, edit a field, see spending](docs/demo.gif)
 
-| Upload | History | Spending |
+**Try it:** open the site and click **Try the demo**. No sign up, and the sample data is already loaded.
+
+| Review | History | Spending |
 | --- | --- | --- |
-| ![Upload](docs/screenshots/upload.png) | ![History](docs/screenshots/history.png) | ![Spending](docs/screenshots/spending.png) |
+| ![Review](web/public/screenshots/review.png) | ![History](web/public/screenshots/history.png) | ![Spending](web/public/screenshots/spending.png) |
 
 ## What it does
 
@@ -17,6 +19,15 @@ DocReader reads invoices, receipts and bank statements, turns them into clean st
 - **History** of every document with search, filters and flag counts.
 - **Spending** by category for bank statements.
 - **Export** history or a single document to CSV.
+
+## The demo
+
+- **One click, no sign up.** "Try the demo" creates a throwaway account for that visitor, already filled with the seven sample documents, and signs them in. Visitors never see each other's uploads.
+- **Samples upload instantly.** Each sample's result is saved under the file's SHA-256 hash, so uploading a sample never calls the model. This is also the fallback when the AI limit is reached.
+- **Costs are capped.** Demo visitors share a small pool of AI reads per hour (`AiBudget:DemoReadsPerHour`, default 10), and the whole site has an hourly cap (`AiBudget:MaxReadsPerHour`, default 40). A demo visitor's upload is saved too, so the same file never costs twice.
+- **The key stays on the server.** The browser only talks to this API. The Anthropic key lives in server settings, and visitors never need one.
+- **Reset every night.** A background job deletes all demo accounts and their data at `Demo:ResetHourUtc` (default 08:00 UTC, early morning in Toronto). Real accounts are not touched.
+- Starting a demo is rate limited per IP address (`RateLimits:DemoStartsPerHour`, default 10), and the demo can be turned off with `Demo:Enabled`.
 
 ## How it works
 
@@ -84,13 +95,13 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173, create an account, and upload a file from [`samples/`](samples).
+Open http://localhost:5173 and click **Try the demo**, or create an account and upload a file from [`samples/`](samples). The samples work without an API key because their results are saved.
 
 ### Run the tests
 
 ```bash
-dotnet test        # from the repo root: 85 xUnit tests, the model is faked
-cd web && npm test # Vitest tests for the upload and review screens
+dotnet test        # from the repo root: 103 xUnit tests, the model is faked
+cd web && npm test # 14 Vitest tests for the landing, upload and review screens
 ```
 
 ## Sample documents
@@ -117,7 +128,9 @@ To rebuild them: `pip install reportlab pillow`, then `python make_samples.py` i
 - **Files are not kept** after processing unless the user ticks "keep file".
 - **Logs** record that a file was processed (id, type, size), never its contents. Model errors log the status code only.
 - **Minimum data to the model**: account and card numbers are masked, text is trimmed, and categorization sends descriptions only.
-- **Secrets** stay out of the repo: user-secrets locally, App Service settings in Azure.
+- **Secrets** stay out of the repo: user-secrets locally, App Service settings in Azure. The key never reaches the browser.
+- **AI budget**: hourly caps on model calls for demo visitors and for the whole site, see [The demo](#the-demo).
+- **Saved results** are only kept for samples and demo uploads (cleared nightly). A real user's extracted data is never cached, so deleting a document really deletes it.
 - **CSV export** escapes cells that start with `=`, `+`, `-` or `@` so spreadsheets do not run them as formulas.
 - Standard headers: `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, and HSTS in production.
 
@@ -131,13 +144,14 @@ api/
     Checks/        one file per check
     Controllers/   thin HTTP layer
     Data/          EF Core context and entities
+    Demo/          one-click demo, sample results and the nightly reset
     Extraction/    text cleaning, parsing and retry logic
     Files/         file type detection and PDF reading
     Services/      document logic and CSV export
   DocReader.Tests/ xUnit tests
 web/               React + Vite + TypeScript
 samples/           demo documents
-docs/              screenshots and the Azure deploy plan
+docs/              demo GIF and the Azure deploy plan
 ```
 
 ## Design notes

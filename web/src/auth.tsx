@@ -5,15 +5,30 @@ import { AuthContext, useAuth } from './useAuth'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [email, setEmail] = useState<string | null | undefined>(undefined)
+  const [isDemo, setIsDemo] = useState(false)
 
   // Ask the server once whether the login cookie is still valid.
   useEffect(() => {
-    api.me().then((me) => setEmail(me.email)).catch(() => setEmail(null))
+    api
+      .me()
+      .then((me) => {
+        setEmail(me.email)
+        setIsDemo(me.isDemo)
+      })
+      .catch(() => setEmail(null))
   }, [])
 
   async function signIn(newEmail: string, password: string) {
     await api.login(newEmail, password)
     setEmail(newEmail)
+    setIsDemo(false)
+  }
+
+  // The server makes a fresh demo account with sample data and signs us in.
+  async function tryDemo() {
+    const demo = await api.startDemo()
+    setEmail(demo.email)
+    setIsDemo(true)
   }
 
   async function register(newEmail: string, password: string) {
@@ -24,10 +39,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   async function signOut() {
     await api.logout()
     setEmail(null)
+    setIsDemo(false)
   }
 
   return (
-    <AuthContext.Provider value={{ email, signIn, register, signOut }}>{children}</AuthContext.Provider>
+    <AuthContext.Provider value={{ email, isDemo, signIn, register, tryDemo, signOut }}>{children}</AuthContext.Provider>
   )
 }
 

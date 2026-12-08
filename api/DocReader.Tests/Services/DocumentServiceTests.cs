@@ -1,3 +1,4 @@
+using DocReader.Api.Ai;
 using DocReader.Api.Categories;
 using DocReader.Api.Checks;
 using DocReader.Api.Data;
@@ -22,8 +23,8 @@ public class DocumentServiceTests : IDisposable
     private readonly SqliteConnection _connection = new("Data Source=:memory:");
     private readonly AppDbContext _db;
     private readonly FakeAiClient _ai = new();
+    private readonly AiBudget _budget = TestBudget.Create(maxPerHour: 100, demoPerHour: 2);
     private readonly DocumentService _service;
-    private readonly byte[] _pdf = TestPdfs.WithText("Some document text for the test, long enough to count.");
 
     public DocumentServiceTests()
     {
@@ -36,6 +37,7 @@ public class DocumentServiceTests : IDisposable
             new ExtractionService(_ai, NullLogger<ExtractionService>.Instance),
             new TransactionCategorizer(_ai, NullLogger<TransactionCategorizer>.Instance),
             new CheckRunner(),
+            _budget,
             NullLogger<DocumentService>.Instance);
     }
 
@@ -45,10 +47,15 @@ public class DocumentServiceTests : IDisposable
         _connection.Dispose();
     }
 
-    private Task<DocumentDetail> Upload(string user, string json, bool keepFile = false)
+    // Each upload uses slightly different bytes, so saved results from one test step
+    // do not answer the next one unless a test wants that.
+    private int _uploadNumber;
+
+    private Task<DocumentDetail> Upload(string user, string json, bool keepFile = false, bool isDemo = false)
     {
         _ai.QueueAnswer(json);
-        return _service.CreateAsync(user, "doc.pdf", _pdf, FileKind.Pdf, keepFile, default);
+        byte[] pdf = TestPdfs.WithText($"Upload number {++_uploadNumber}, with enough text to count as a text PDF.");
+        return _service.CreateAsync(user, isDemo, "doc.pdf", pdf, FileKind.Pdf, keepFile, default);
     }
 
     [Fact]
@@ -139,5 +146,45 @@ public class DocumentServiceTests : IDisposable
         var doc = await Upload(Alice, SampleJson.Statement);
 
         Assert.Equal(3, doc.Flags.Count(f => f.Check == "large-transaction"));
+    }
+
+    private Task<DocumentDetail> UploadBytes(byte[] pdf, bool isDemo)
+    {
+        _ai.QueueAnswer(SampleJson.Invoice);
+        return _service.CreateAsync(Alice, isDemo, "doc.pdf", pdf, FileKind.Pdf, false, default);
+    }
+
+    [Fact]
+    public async Task Demo_upload_of_the_same_file_twice_only_calls_the_model_once()
+    {
+        byte[] pdf = TestPdfs.WithText("A demo visitor uploads this exact file two times in a row.");
+
+        await UploadBytes(pdf, isDemo: true);
+        await UploadBytes(pdf, isDemo: true);
+
+        Assert.Equal(1, _ai.ExtractCalls);
+    }
+
+    [Fact]
+    public async Task Real_user_results_are_not_saved_for_reuse()
+    {
+        await Upload(Alice, SampleJson.Invoice);
+
+        Assert.Empty(_db.SavedResults);
+    }
+
+    [Fact]
+    public async Task Demo_limit_stops_new_files_but_saved_results_still_work()
+    {
+        byte[] first = TestPdfs.WithText("First demo file, long enough to be read as text by the reader.");
+        await UploadBytes(first, isDemo: true);
+        await Upload(Alice, SampleJson.Invoice, isDemo: true);
+
+        // The demo pool in this test allows two reads an hour.
+        await Assert.ThrowsAsync<AiLimitException>(() => Upload(Alice, SampleJson.Invoice, isDemo: true));
+        var again = await UploadBytes(first, isDemo: true);
+
+        Assert.Equal("Maplewood Paper Co.", again.Data.Invoice!.Vendor);
+        Assert.Equal(2, _ai.ExtractCalls);
     }
 }

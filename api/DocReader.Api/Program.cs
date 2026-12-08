@@ -3,6 +3,7 @@ using DocReader.Api.Ai;
 using DocReader.Api.Categories;
 using DocReader.Api.Checks;
 using DocReader.Api.Data;
+using DocReader.Api.Demo;
 using DocReader.Api.Extraction;
 using DocReader.Api.Models;
 using DocReader.Api.Services;
@@ -55,14 +56,29 @@ builder.Services.ConfigureApplicationCookie(options =>
 });
 
 int uploadsPerMinute = config.GetValue("RateLimits:UploadsPerMinute", 10);
-builder.Services.AddRateLimiter(options => options.AddUploadLimit(uploadsPerMinute));
+int demoStartsPerHour = config.GetValue("RateLimits:DemoStartsPerHour", 10);
+builder.Services.AddRateLimiter(options =>
+{
+    options.AddUploadLimit(uploadsPerMinute);
+    options.AddDemoLimit(demoStartsPerHour);
+});
 
 builder.Services.Configure<AnthropicOptions>(config.GetSection("Anthropic"));
 builder.Services.AddSingleton<IAiClient, AnthropicAiClient>();
+builder.Services.Configure<AiBudgetOptions>(config.GetSection("AiBudget"));
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<AiBudget>();
 builder.Services.AddSingleton<CheckRunner>();
 builder.Services.AddScoped<IDocumentExtractor, ExtractionService>();
 builder.Services.AddScoped<ITransactionCategorizer, TransactionCategorizer>();
 builder.Services.AddScoped<DocumentService>();
+
+// The one-click demo: sample data, saved results and a nightly reset.
+builder.Services.Configure<DemoOptions>(config.GetSection("Demo"));
+builder.Services.AddSingleton<DemoSamples>();
+builder.Services.AddScoped<DemoSeeder>();
+builder.Services.AddScoped<DemoReset>();
+builder.Services.AddHostedService<DemoResetService>();
 
 builder.Services.AddControllers()
     .AddJsonOptions(options => AppJson.Configure(options.JsonSerializerOptions));
@@ -76,6 +92,9 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.EnsureCreated();
+
+    // Sample files always have a saved result, so they work even when the AI limit is reached.
+    await scope.ServiceProvider.GetRequiredService<DemoSeeder>().SaveSampleResultsAsync(CancellationToken.None);
 }
 
 if (app.Environment.IsDevelopment())
