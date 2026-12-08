@@ -1,0 +1,104 @@
+using DocReader.Api;
+using DocReader.Api.Ai;
+using DocReader.Api.Categories;
+using DocReader.Api.Checks;
+using DocReader.Api.Data;
+using DocReader.Api.Extraction;
+using DocReader.Api.Models;
+using DocReader.Api.Services;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+
+var builder = WebApplication.CreateBuilder(args);
+var config = builder.Configuration;
+
+// SQLite on your machine, Azure SQL in production. Switch with Database:Provider.
+string connectionString = config.GetConnectionString("Default") ?? "Data Source=docreader.db";
+builder.Services.AddDbContext<AppDbContext>(options =>
+{
+    if (config["Database:Provider"] == "SqlServer")
+        options.UseSqlServer(connectionString);
+    else
+        options.UseSqlite(connectionString);
+});
+
+// Login with ASP.NET Core Identity. The React app signs in with a cookie.
+builder.Services.AddAuthorization();
+builder.Services
+    .AddIdentityApiEndpoints<IdentityUser>(options =>
+    {
+        options.User.RequireUniqueEmail = true;
+        options.Password.RequiredLength = 8;
+        options.Lockout.MaxFailedAccessAttempts = 5;
+    })
+    .AddEntityFrameworkStores<AppDbContext>();
+
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.Cookie.HttpOnly = true;
+    // Strict means the browser never sends the cookie from another site, which blocks CSRF.
+    options.Cookie.SameSite = SameSiteMode.Strict;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+    options.ExpireTimeSpan = TimeSpan.FromHours(8);
+
+    // An API should answer 401 or 403, not redirect to a login page.
+    options.Events.OnRedirectToLogin = context =>
+    {
+        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        return Task.CompletedTask;
+    };
+    options.Events.OnRedirectToAccessDenied = context =>
+    {
+        context.Response.StatusCode = StatusCodes.Status403Forbidden;
+        return Task.CompletedTask;
+    };
+});
+
+int uploadsPerMinute = config.GetValue("RateLimits:UploadsPerMinute", 10);
+builder.Services.AddRateLimiter(options => options.AddUploadLimit(uploadsPerMinute));
+
+builder.Services.Configure<AnthropicOptions>(config.GetSection("Anthropic"));
+builder.Services.AddSingleton<IAiClient, AnthropicAiClient>();
+builder.Services.AddSingleton<CheckRunner>();
+builder.Services.AddScoped<IDocumentExtractor, ExtractionService>();
+builder.Services.AddScoped<ITransactionCategorizer, TransactionCategorizer>();
+builder.Services.AddScoped<DocumentService>();
+
+builder.Services.AddControllers()
+    .AddJsonOptions(options => AppJson.Configure(options.JsonSerializerOptions));
+builder.Services.AddProblemDetails();
+builder.Services.AddOpenApi();
+
+var app = builder.Build();
+
+// Creates the tables on first run. Fine for a project this size, see the README
+// for why this is used instead of migrations.
+using (var scope = app.Services.CreateScope())
+{
+    scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.EnsureCreated();
+}
+
+if (app.Environment.IsDevelopment())
+    app.MapOpenApi();
+else
+    app.UseHsts();
+
+app.UseExceptionHandler();
+app.UseSecurityHeaders();
+
+// In production the built React app is served from wwwroot by this same server.
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
+app.UseAuthentication();
+app.UseAuthorization();
+app.UseRateLimiter();
+
+app.MapGroup("/api/auth").MapIdentityApi<IdentityUser>();
+app.MapControllers();
+app.MapFallbackToFile("index.html");
+
+app.Run();
+
+// Lets the test project start the app with WebApplicationFactory.
+public partial class Program;
