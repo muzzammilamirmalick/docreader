@@ -490,3 +490,6 @@ dist/
 coverage/
 .env
 .env.*
+
+# Built React app (created by npm run build)
+api/DocReader.Api/wwwroot/
