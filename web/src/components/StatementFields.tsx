@@ -43,7 +43,7 @@ export default function StatementFields({ statement, onChange }: Props) {
         <thead>
           <tr>
             <th>Date</th>
-            <th>Description</th>
+            <th className="col-wide">Description</th>
             <th>Category</th>
             <th className="num">Amount</th>
             <th aria-label="Actions" />

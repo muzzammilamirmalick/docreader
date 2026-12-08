@@ -85,7 +85,7 @@ a { color: var(--chart); }
 .button:disabled { opacity: 0.5; cursor: default; }
 .button-secondary { background: var(--surface); color: var(--text); border-color: var(--border); }
 .button-secondary:hover { background: var(--hover); }
-.button-secondary.small { padding: 0.3rem 0.7rem; font-size: 0.85rem; margin-top: 0.5rem; }
+.button-secondary.small { padding: 0.3rem 0.7rem; font-size: 0.85rem; margin-top: 0.5rem; align-self: flex-start; }
 .button-link { background: none; border: none; color: var(--chart); cursor: pointer; font: inherit; padding: 0.25rem; }
 .button-link.danger { color: var(--error); }
 
@@ -151,6 +151,8 @@ input:focus, select:focus, .dropzone:focus { outline: 2px solid var(--chart); ou
 .data-table tr.clickable:hover { background: var(--hover); }
 .edit-table th { text-align: left; padding: 0.25rem; }
 .edit-table td { padding: 0.2rem; }
+.edit-table .col-wide { width: 45%; }
+.edit-table .col-small { width: 5.5rem; }
 .edit-table input, .edit-table select { width: 100%; padding: 0.35rem 0.45rem; font-size: 0.9rem; }
 .edit-table td.num input { text-align: right; }
 .count { display: inline-block; min-width: 1.6rem; text-align: center; padding: 0.05rem 0.4rem; border-radius: 999px; background: var(--hover); font-weight: 600; }

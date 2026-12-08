@@ -5,6 +5,12 @@ import SpendingChart from '../components/SpendingChart'
 import { formatDate, formatMoney } from '../format'
 import type { DocumentSummary, SpendingItem } from '../types'
 
+// Small but real amounts show as "<1%" instead of a misleading "0%".
+function sharePercent(part: number, whole: number): string {
+  const percent = Math.round((part / whole) * 100)
+  return percent === 0 && part > 0 ? '<1%' : `${percent}%`
+}
+
 export default function SpendingPage() {
   const [params, setParams] = useSearchParams()
   const selectedId = params.get('documentId') ?? ''
@@ -67,7 +73,7 @@ export default function SpendingPage() {
                   <tr key={item.category}>
                     <td>{item.category}</td>
                     <td className="num">{formatMoney(item.total)}</td>
-                    <td className="num muted">{Math.round((item.total / total) * 100)}%</td>
+                    <td className="num muted">{sharePercent(item.total, total)}</td>
                   </tr>
                 ))}
               </tbody>

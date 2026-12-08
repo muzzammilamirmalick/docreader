@@ -37,8 +37,8 @@ export default function InvoiceFields({ invoice, onChange }: Props) {
       <table className="edit-table">
         <thead>
           <tr>
-            <th>Description</th>
-            <th className="num">Qty</th>
+            <th className="col-wide">Description</th>
+            <th className="num col-small">Qty</th>
             <th className="num">Unit price</th>
             <th className="num">Amount</th>
             <th aria-label="Actions" />
