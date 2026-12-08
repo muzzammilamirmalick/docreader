@@ -60,6 +60,14 @@ public class ApiTests : IClassFixture<ApiTests.Factory>
     }
 
     [Fact]
+    public async Task Unknown_api_path_is_not_found()
+    {
+        var response = await _factory.CreateClient().GetAsync("/api/does-not-exist");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
     public async Task Upload_returns_extracted_fields_and_flags()
     {
         var client = await SignedInClient();

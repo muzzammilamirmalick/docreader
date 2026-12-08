@@ -96,6 +96,11 @@ app.UseRateLimiter();
 
 app.MapGroup("/api/auth").MapIdentityApi<IdentityUser>();
 app.MapControllers();
+
+// Unknown API paths should be a plain 404, not the React page.
+app.Map("/api/{**rest}", () => Results.NotFound());
+
+// Any other path is a React route, so send the app and let it decide what to show.
 app.MapFallbackToFile("index.html");
 
 app.Run();
