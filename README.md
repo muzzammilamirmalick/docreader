@@ -4,7 +4,7 @@ DocReader reads invoices, receipts and bank statements, turns them into clean st
 
 ![DocReader in 20 seconds: try the demo, upload a sample, edit a field, see spending](docs/demo.gif)
 
-**Try it:** open the site and click **Try the demo**. No sign up, and the sample data is already loaded.
+**Try it:** open [docreader-muzz.azurewebsites.net](https://docreader-muzz.azurewebsites.net) and click **Try the demo**. No sign up, and the sample data is already loaded.
 
 | Review | History | Spending |
 | --- | --- | --- |
